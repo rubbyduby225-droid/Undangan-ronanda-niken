@@ -169,6 +169,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const rsvpForm = document.getElementById("rsvpForm");
   const ucapanList = document.getElementById("ucapanList");
 
+  // Tambahkan fungsi ini agar tidak muncul error "escapeHtml is not defined"
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
   function renderUcapan(nama, status, msg) {
     if (!ucapanList) return;
     const item = document.createElement("div");
