@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =========================================
-     3. TOMBOL BUKA UNDANGAN + INTRO SINEMATIK
+     3. TOMBOL BUKA UNDANGAN + FULL SCREEN + INTRO SINEMATIK
      ========================================= */
   const btnBuka = document.getElementById("btnBukaUndangan");
   const mainContent = document.getElementById("mainContent");
@@ -72,6 +72,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (btnBuka) {
     btnBuka.addEventListener("click", () => {
+      // Masuk mode Full Screen agar bar browser & tombol bawah hilang
+      const elem = document.documentElement;
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen().catch(() => {});
+      } else if (elem.webkitRequestFullscreen) {
+        elem.webkitRequestFullscreen();
+      }
+
       // Putar musik saat interaksi pertama
       playMusic();
 
