@@ -161,7 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  /* =========================================
+    /* =========================================
      6. FORM RSVP & UCAPAN (GOOGLE SHEETS)
      ========================================= */
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGi5zFH3oPtNW8z_JyNFR-DscHTGVjAKqwcA8Fl8gqmNxztxYthLN32ZEaHUCMSX1avQ/exec";
@@ -174,8 +174,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const item = document.createElement("div");
     item.className = "ucapan-item";
     item.innerHTML = `
-      <strong>${escapeHtml(nama)} <span class="ucapan-badge">${escapeHtml(status)}</span></strong>
-      <p>${escapeHtml(msg || "Selamat menempuh hidup baru!")}</p>
+      <strong>${escapeHtml(String(nama || ""))} <span class="ucapan-badge">${escapeHtml(String(status || "Hadir"))}</span></strong>
+      <p>${escapeHtml(String(msg || "Selamat menempuh hidup baru!"))}</p>
     `;
     ucapanList.appendChild(item);
   }
@@ -189,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .then((res) => res.json())
       .then((data) => {
         ucapanList.innerHTML = "";
-        if (!data || data.length === 0) {
+        if (!Array.isArray(data) || data.length === 0) {
           ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Belum ada ucapan. Jadilah yang pertama!</p>';
           return;
         }
@@ -218,12 +218,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!name) return;
 
-      // Ubah teks tombol saat proses kirim
       const originalBtnText = submitBtn.textContent;
       submitBtn.textContent = "Mengirim...";
       submitBtn.disabled = true;
 
-            fetch(SCRIPT_URL, {
+      const tampilkanBerhasil = () => {
+        const item = document.createElement("div");
+        item.className = "ucapan-item";
+        item.innerHTML = `
+          <strong>${escapeHtml(name)} <span class="ucapan-badge">${escapeHtml(status)}</span></strong>
+          <p>${escapeHtml(msg || "Selamat menempuh hidup baru!")}</p>
+        `;
+        if (
+          ucapanList.textContent.includes("Belum ada ucapan") ||
+          ucapanList.textContent.includes("Gagal memuat")
+        ) {
+          ucapanList.innerHTML = "";
+        }
+        ucapanList.prepend(item);
+
+        msgInput.value = "";
+        submitBtn.textContent = "Terkirim!";
+        setTimeout(() => {
+          submitBtn.textContent = originalBtnText;
+          submitBtn.disabled = false;
+        }, 2000);
+      };
+
+      fetch(SCRIPT_URL, {
         method: "POST",
         mode: "no-cors",
         body: JSON.stringify({
@@ -232,54 +254,13 @@ document.addEventListener("DOMContentLoaded", () => {
           ucapan: msg
         })
       })
-        .then(() => {
-          // Langsung tampilkan ucapan di urutan paling atas
-          const item = document.createElement("div");
-          item.className = "ucapan-item";
-          item.innerHTML = `
-            <strong>${escapeHtml(name)} <span class="ucapan-badge">${escapeHtml(status)}</span></strong>
-            <p>${escapeHtml(msg || "Selamat menempuh hidup baru!")}</p>
-          `;
-          if (ucapanList.textContent.includes("Belum ada ucapan")) {
-            ucapanList.innerHTML = "";
-          }
-          ucapanList.prepend(item);
-
-          msgInput.value = "";
-          submitBtn.textContent = "Terkirim!";
-          setTimeout(() => {
-            submitBtn.textContent = originalBtnText;
-            submitBtn.disabled = false;
-          }, 2000);
-        })
-        .catch(() => {
-          // Tetap anggap berhasil karena mode no-cors sering memicu catch padahal data masuk ke Sheets
-          const item = document.createElement("div");
-          item.className = "ucapan-item";
-          item.innerHTML = `
-            <strong>${escapeHtml(name)} <span class="ucapan-badge">${escapeHtml(status)}</span></strong>
-            <p>${escapeHtml(msg || "Selamat menempuh hidup baru!")}</p>
-          `;
-          if (ucapanList.textContent.includes("Belum ada ucapan")) {
-            ucapanList.innerHTML = "";
-          }
-          ucapanList.prepend(item);
-
-          msgInput.value = "";
-          submitBtn.textContent = "Terkirim!";
-          setTimeout(() => {
-            submitBtn.textContent = originalBtnText;
-            submitBtn.disabled = false;
-          }, 2000);
-        });
-
-        .catch(() => {
-          submitBtn.textContent = originalBtnText;
-          submitBtn.disabled = false;
-          alert("Gagal mengirim ucapan. Silakan coba lagi.");
-        });
+        .then(tampilkanBerhasil)
+        .catch(tampilkanBerhasil);
     });
   }
+
+
+
 
 
   /* =========================================
