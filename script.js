@@ -162,13 +162,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
     /* =========================================
-     6. FORM RSVP & UCAPAN (GOOGLE SHEETS)
+     6. FORM RSVP & UCAPAN (SUPABASE)
      ========================================= */
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIKi7Yackz152kVl-IWTJpJe4qaRZFo-76LpEdLTUC70bni9dACEa0SdmQKbmdhI4cVg/exec";
+  const SUPABASE_URL = "TEMPEL_PROJECT_URL_SUPABASE_KAMU";
+  const SUPABASE_KEY = "TEMPEL_ANON_PUBLIC_KEY_SUPABASE_KAMU";
   const rsvpForm = document.getElementById("rsvpForm");
   const ucapanList = document.getElementById("ucapanList");
 
-  // Fungsi untuk menampilkan satu item ucapan ke layar
   function renderUcapan(nama, status, msg) {
     if (!ucapanList) return;
     const item = document.createElement("div");
@@ -180,37 +180,31 @@ document.addEventListener("DOMContentLoaded", () => {
     ucapanList.appendChild(item);
   }
 
-  // Ambil semua ucapan dari Google Sheets saat halaman dibuka
-  // Ambil semua ucapan dari Google Sheets via JSONP (anti-CORS)
-  window.tampilkanUcapanJSONP = function (data) {
-    if (!ucapanList) return;
-    ucapanList.innerHTML = "";
-    if (!Array.isArray(data) || data.length === 0) {
-      ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Belum ada ucapan. Jadilah yang pertama!</p>';
-      return;
-    }
-    data.forEach((row) => {
-      renderUcapan(row.nama, row.status, row.ucapan);
-    });
-  };
-
   function loadUcapan() {
-    if (!ucapanList || !SCRIPT_URL.startsWith("https://")) return;
+    if (!ucapanList || !SUPABASE_URL.startsWith("https://")) return;
     ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Memuat ucapan...</p>';
 
-    // Hapus script JSONP lama jika ada
-    const oldScript = document.getElementById("jsonpUcapan");
-    if (oldScript) oldScript.remove();
-
-    const script = document.createElement("script");
-    script.id = "jsonpUcapan";
-    script.src = `${SCRIPT_URL}?callback=tampilkanUcapanJSONP&t=${Date.now()}`;
-    script.onerror = () => {
-      ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Gagal memuat ucapan.</p>';
-    };
-    document.body.appendChild(script);
+    fetch(`${SUPABASE_URL}/rest/v1/ucapan?select=*&order=created_at.desc`, {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`
+      }
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        ucapanList.innerHTML = "";
+        if (!Array.isArray(data) || data.length === 0) {
+          ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Belum ada ucapan. Jadilah yang pertama!</p>';
+          return;
+        }
+        data.forEach((row) => {
+          renderUcapan(row.nama, row.status, row.ucapan);
+        });
+      })
+      .catch(() => {
+        ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Gagal memuat ucapan.</p>';
+      });
   }
-
 
   if (rsvpForm && ucapanList) {
     loadUcapan();
@@ -232,44 +226,48 @@ document.addEventListener("DOMContentLoaded", () => {
       submitBtn.textContent = "Mengirim...";
       submitBtn.disabled = true;
 
-      const tampilkanBerhasil = () => {
-        const item = document.createElement("div");
-        item.className = "ucapan-item";
-        item.innerHTML = `
-          <strong>${escapeHtml(name)} <span class="ucapan-badge">${escapeHtml(status)}</span></strong>
-          <p>${escapeHtml(msg || "Selamat menempuh hidup baru!")}</p>
-        `;
-        if (
-          ucapanList.textContent.includes("Belum ada ucapan") ||
-          ucapanList.textContent.includes("Gagal memuat")
-        ) {
-          ucapanList.innerHTML = "";
-        }
-        ucapanList.prepend(item);
-
-        msgInput.value = "";
-        submitBtn.textContent = "Terkirim!";
-        setTimeout(() => {
-          submitBtn.textContent = originalBtnText;
-          submitBtn.disabled = false;
-        }, 2000);
-      };
-
-      fetch(SCRIPT_URL, {
+      fetch(`${SUPABASE_URL}/rest/v1/ucapan`, {
         method: "POST",
-        mode: "no-cors",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          Prefer: "return=minimal"
+        },
         body: JSON.stringify({
           nama: name,
           status: status,
           ucapan: msg
         })
       })
-        .then(tampilkanBerhasil)
-        .catch(tampilkanBerhasil);
+        .then((res) => {
+          if (!res.ok) throw new Error("Gagal menyimpan");
+
+          const item = document.createElement("div");
+          item.className = "ucapan-item";
+          item.innerHTML = `
+            <strong>${escapeHtml(name)} <span class="ucapan-badge">${escapeHtml(status)}</span></strong>
+            <p>${escapeHtml(msg || "Selamat menempuh hidup baru!")}</p>
+          `;
+          if (ucapanList.textContent.includes("Belum ada ucapan")) {
+            ucapanList.innerHTML = "";
+          }
+          ucapanList.prepend(item);
+
+          msgInput.value = "";
+          submitBtn.textContent = "Terkirim!";
+          setTimeout(() => {
+            submitBtn.textContent = originalBtnText;
+            submitBtn.disabled = false;
+          }, 2000);
+        })
+        .catch(() => {
+          submitBtn.textContent = originalBtnText;
+          submitBtn.disabled = false;
+          alert("Gagal mengirim ucapan. Silakan coba lagi.");
+        });
     });
   }
-
-
 
 
 
