@@ -162,40 +162,105 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =========================================
-     6. FORM RSVP & UCAPAN (SEMENTARA DI LOCAL)
+     6. FORM RSVP & UCAPAN (GOOGLE SHEETS)
      ========================================= */
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGi5zFH3oPtNW8z_JyNFR-DscHTGVjAKqwcA8Fl8gqmNxztxYthLN32ZEaHUCMSX1avQ/exec";
   const rsvpForm = document.getElementById("rsvpForm");
   const ucapanList = document.getElementById("ucapanList");
 
+  // Fungsi untuk menampilkan satu item ucapan ke layar
+  function renderUcapan(nama, status, msg) {
+    if (!ucapanList) return;
+    const item = document.createElement("div");
+    item.className = "ucapan-item";
+    item.innerHTML = `
+      <strong>${escapeHtml(nama)} <span class="ucapan-badge">${escapeHtml(status)}</span></strong>
+      <p>${escapeHtml(msg || "Selamat menempuh hidup baru!")}</p>
+    `;
+    ucapanList.appendChild(item);
+  }
+
+  // Ambil semua ucapan dari Google Sheets saat halaman dibuka
+  function loadUcapan() {
+    if (!ucapanList || !SCRIPT_URL.startsWith("https://")) return;
+    ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Memuat ucapan...</p>';
+
+    fetch(SCRIPT_URL)
+      .then((res) => res.json())
+      .then((data) => {
+        ucapanList.innerHTML = "";
+        if (!data || data.length === 0) {
+          ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Belum ada ucapan. Jadilah yang pertama!</p>';
+          return;
+        }
+        data.forEach((row) => {
+          renderUcapan(row.nama, row.status, row.ucapan);
+        });
+      })
+      .catch(() => {
+        ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Gagal memuat ucapan.</p>';
+      });
+  }
+
   if (rsvpForm && ucapanList) {
+    loadUcapan();
+
     rsvpForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = document.getElementById("rsvpName").value.trim();
-      const msg = document.getElementById("rsvpMsg").value.trim();
+      const nameInput = document.getElementById("rsvpName");
+      const msgInput = document.getElementById("rsvpMsg");
+      const submitBtn = rsvpForm.querySelector('button[type="submit"]');
       const statusEl = document.querySelector('input[name="status"]:checked');
+
+      const name = nameInput.value.trim();
+      const msg = msgInput.value.trim();
       const status = statusEl ? statusEl.value : "Hadir";
 
       if (!name) return;
 
-      const item = document.createElement("div");
-      item.className = "ucapan-item";
-      item.innerHTML = `
-        <strong>${escapeHtml(name)} <span class="ucapan-badge">${escapeHtml(status)}</span></strong>
-        <p>${escapeHtml(msg || "Selamat menempuh hidup baru!")}</p>
-      `;
+      // Ubah teks tombol saat proses kirim
+      const originalBtnText = submitBtn.textContent;
+      submitBtn.textContent = "Mengirim...";
+      submitBtn.disabled = true;
 
-      ucapanList.prepend(item);
-      document.getElementById("rsvpMsg").value = "";
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          nama: name,
+          status: status,
+          ucapan: msg
+        })
+      })
+        .then(() => {
+          // Langsung tampilkan di urutan paling atas
+          const item = document.createElement("div");
+          item.className = "ucapan-item";
+          item.innerHTML = `
+            <strong>${escapeHtml(name)} <span class="ucapan-badge">${escapeHtml(status)}</span></strong>
+            <p>${escapeHtml(msg || "Selamat menempuh hidup baru!")}</p>
+          `;
+          if (ucapanList.textContent.includes("Belum ada ucapan")) {
+            ucapanList.innerHTML = "";
+          }
+          ucapanList.prepend(item);
+
+          msgInput.value = "";
+          submitBtn.textContent = "Terkirim!";
+          setTimeout(() => {
+            submitBtn.textContent = originalBtnText;
+            submitBtn.disabled = false;
+          }, 2000);
+        })
+        .catch(() => {
+          submitBtn.textContent = originalBtnText;
+          submitBtn.disabled = false;
+          alert("Gagal mengirim ucapan. Silakan coba lagi.");
+        });
     });
   }
 
-  function escapeHtml(str) {
-    return str
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
 
   /* =========================================
      7. ANIMASI REVEAL SAAT DI-SCROLL
