@@ -164,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
     /* =========================================
      6. FORM RSVP & UCAPAN (GOOGLE SHEETS)
      ========================================= */
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGi5zFH3oPtNW8z_JyNFR-DscHTGVjAKqwcA8Fl8gqmNxztxYthLN32ZEaHUCMSX1avQ/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIKi7Yackz152kVl-IWTJpJe4qaRZFo-76LpEdLTUC70bni9dACEa0SdmQKbmdhI4cVg/exec";
   const rsvpForm = document.getElementById("rsvpForm");
   const ucapanList = document.getElementById("ucapanList");
 
@@ -181,26 +181,36 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Ambil semua ucapan dari Google Sheets saat halaman dibuka
+  // Ambil semua ucapan dari Google Sheets via JSONP (anti-CORS)
+  window.tampilkanUcapanJSONP = function (data) {
+    if (!ucapanList) return;
+    ucapanList.innerHTML = "";
+    if (!Array.isArray(data) || data.length === 0) {
+      ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Belum ada ucapan. Jadilah yang pertama!</p>';
+      return;
+    }
+    data.forEach((row) => {
+      renderUcapan(row.nama, row.status, row.ucapan);
+    });
+  };
+
   function loadUcapan() {
     if (!ucapanList || !SCRIPT_URL.startsWith("https://")) return;
     ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Memuat ucapan...</p>';
 
-    fetch(SCRIPT_URL)
-      .then((res) => res.json())
-      .then((data) => {
-        ucapanList.innerHTML = "";
-        if (!Array.isArray(data) || data.length === 0) {
-          ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Belum ada ucapan. Jadilah yang pertama!</p>';
-          return;
-        }
-        data.forEach((row) => {
-          renderUcapan(row.nama, row.status, row.ucapan);
-        });
-      })
-      .catch(() => {
-        ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Gagal memuat ucapan.</p>';
-      });
+    // Hapus script JSONP lama jika ada
+    const oldScript = document.getElementById("jsonpUcapan");
+    if (oldScript) oldScript.remove();
+
+    const script = document.createElement("script");
+    script.id = "jsonpUcapan";
+    script.src = `${SCRIPT_URL}?callback=tampilkanUcapanJSONP&t=${Date.now()}`;
+    script.onerror = () => {
+      ucapanList.innerHTML = '<p style="font-size:0.76rem;color:#64748B;text-align:center;">Gagal memuat ucapan.</p>';
+    };
+    document.body.appendChild(script);
   }
+
 
   if (rsvpForm && ucapanList) {
     loadUcapan();
