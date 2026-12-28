@@ -164,8 +164,8 @@ document.addEventListener("DOMContentLoaded", () => {
     /* =========================================
      6. FORM RSVP & UCAPAN (SUPABASE)
      ========================================= */
-  const SUPABASE_URL = "TEMPEL_PROJECT_URL_SUPABASE_KAMU";
-  const SUPABASE_KEY = "TEMPEL_ANON_PUBLIC_KEY_SUPABASE_KAMU";
+  const SUPABASE_URL = "https://pcjfjhmrlzxkuldsvipt.supabase.co/rest/v1/";
+  const SUPABASE_KEY = "sb_publishable_DVI1JSsraj_kzTDG3nqaig_m1qDZxjF";
   const rsvpForm = document.getElementById("rsvpForm");
   const ucapanList = document.getElementById("ucapanList");
 
