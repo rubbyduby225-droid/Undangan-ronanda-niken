@@ -166,7 +166,6 @@ document.addEventListener("DOMContentLoaded", () => {
      ========================================= */
   const SUPABASE_URL = "https://pcjfjhmrlzxkuldsvipt.supabase.co";
   const SUPABASE_KEY = "sb_publishable_DVI1JSsraj_kzTDG3nqaig_m1qDZxjF";
-  
   const rsvpForm = document.getElementById("rsvpForm");
   const ucapanList = document.getElementById("ucapanList");
 
@@ -187,8 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     fetch(`${SUPABASE_URL}/rest/v1/ucapan?select=*&order=created_at.desc`, {
       headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`
+        apikey: SUPABASE_KEY
       }
     })
       .then((res) => res.json())
@@ -232,7 +230,6 @@ document.addEventListener("DOMContentLoaded", () => {
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
           Prefer: "return=minimal"
         },
         body: JSON.stringify({
@@ -241,8 +238,11 @@ document.addEventListener("DOMContentLoaded", () => {
           ucapan: msg
         })
       })
-        .then((res) => {
-          if (!res.ok) throw new Error("Gagal menyimpan");
+        .then(async (res) => {
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`Error ${res.status}: ${errText}`);
+          }
 
           const item = document.createElement("div");
           item.className = "ucapan-item";
@@ -250,7 +250,10 @@ document.addEventListener("DOMContentLoaded", () => {
             <strong>${escapeHtml(name)} <span class="ucapan-badge">${escapeHtml(status)}</span></strong>
             <p>${escapeHtml(msg || "Selamat menempuh hidup baru!")}</p>
           `;
-          if (ucapanList.textContent.includes("Belum ada ucapan")) {
+          if (
+            ucapanList.textContent.includes("Belum ada ucapan") ||
+            ucapanList.textContent.includes("Gagal memuat")
+          ) {
             ucapanList.innerHTML = "";
           }
           ucapanList.prepend(item);
@@ -262,14 +265,13 @@ document.addEventListener("DOMContentLoaded", () => {
             submitBtn.disabled = false;
           }, 2000);
         })
-        .catch(() => {
+        .catch((err) => {
           submitBtn.textContent = originalBtnText;
           submitBtn.disabled = false;
-          alert("Gagal mengirim ucapan. Silakan coba lagi.");
+          alert(err.message);
         });
     });
   }
-
 
 
   /* =========================================
