@@ -161,7 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-    /* =========================================
+  /* =========================================
      6. FORM RSVP & UCAPAN (SUPABASE)
      ========================================= */
   const SUPABASE_URL = "https://pcjfjhmrlzxkuldsvipt.supabase.co";
@@ -186,7 +186,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     fetch(`${SUPABASE_URL}/rest/v1/ucapan?select=*&order=created_at.desc`, {
       headers: {
-        apikey: SUPABASE_KEY
+        apikey: SUPABASE_KEY,
+        "Accept-Profile": "public"
       }
     })
       .then((res) => res.json())
@@ -230,6 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
         headers: {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY,
+          "Content-Profile": "public",
           Prefer: "return=minimal"
         },
         body: JSON.stringify({
@@ -272,7 +274,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
   }
-
 
   /* =========================================
      7. ANIMASI REVEAL SAAT DI-SCROLL
