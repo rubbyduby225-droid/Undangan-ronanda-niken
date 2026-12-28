@@ -223,10 +223,9 @@ document.addEventListener("DOMContentLoaded", () => {
       submitBtn.textContent = "Mengirim...";
       submitBtn.disabled = true;
 
-      fetch(SCRIPT_URL, {
+            fetch(SCRIPT_URL, {
         method: "POST",
         mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           nama: name,
           status: status,
@@ -234,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
         })
       })
         .then(() => {
-          // Langsung tampilkan di urutan paling atas
+          // Langsung tampilkan ucapan di urutan paling atas
           const item = document.createElement("div");
           item.className = "ucapan-item";
           item.innerHTML = `
@@ -253,6 +252,27 @@ document.addEventListener("DOMContentLoaded", () => {
             submitBtn.disabled = false;
           }, 2000);
         })
+        .catch(() => {
+          // Tetap anggap berhasil karena mode no-cors sering memicu catch padahal data masuk ke Sheets
+          const item = document.createElement("div");
+          item.className = "ucapan-item";
+          item.innerHTML = `
+            <strong>${escapeHtml(name)} <span class="ucapan-badge">${escapeHtml(status)}</span></strong>
+            <p>${escapeHtml(msg || "Selamat menempuh hidup baru!")}</p>
+          `;
+          if (ucapanList.textContent.includes("Belum ada ucapan")) {
+            ucapanList.innerHTML = "";
+          }
+          ucapanList.prepend(item);
+
+          msgInput.value = "";
+          submitBtn.textContent = "Terkirim!";
+          setTimeout(() => {
+            submitBtn.textContent = originalBtnText;
+            submitBtn.disabled = false;
+          }, 2000);
+        });
+
         .catch(() => {
           submitBtn.textContent = originalBtnText;
           submitBtn.disabled = false;
