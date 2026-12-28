@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Wedding of Ronanda &amp; Niken</title>
+
+  <!-- Google Fonts: Playfair Display & Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="locked">
+
+  <!-- AUDIO MUSIK LATAR -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="assets/musik.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- TOMBOL MUSIK MELAYANG -->
+  <button type="button" class="music-btn" id="musicBtn" aria-label="Putar atau jeda musik">
+    <svg id="iconPlay" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+      <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+    </svg>
+    <svg id="iconPause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="display:none;">
+      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+    </svg>
+  </button>
+
+  <!-- =========================================
+       OVERLAY ANIMASI PEMBUKA (CINEMATIC INTRO)
+       ========================================= -->
+  <div id="introVideoOverlay" class="intro-video-overlay">
+    <!-- Ornamen Bunga Bergerak (Pojok) -->
+    <div class="floral-corner top-left"></div>
+    <div class="floral-corner top-right"></div>
+    <div class="floral-corner bottom-left"></div>
+    <div class="floral-corner bottom-right"></div>
+
+    <!-- Burung-Burung Terbang -->
+    <div class="bird-container bird-1">
+      <svg class="bird" viewBox="0 0 100 100">
+        <path d="M10,50 Q30,20 50,50 Q70,20 90,50 Q50,60 10,50 Z" fill="#C5A059" opacity="0.8"/>
+      </svg>
+    </div>
+    <div class="bird-container bird-2">
+      <svg class="bird" viewBox="0 0 100 100">
+        <path d="M10,50 Q30,20 50,50 Q70,20 90,50 Q50,60 10,50 Z" fill="#C5A059" opacity="0.7"/>
+      </svg>
+    </div>
+    <div class="bird-container bird-3">
+      <svg class="bird" viewBox="0 0 100 100">
+        <path d="M10,50 Q30,20 50,50 Q70,20 90,50 Q50,60 10,50 Z" fill="#C5A059" opacity="0.65"/>
+      </svg>
+    </div>
+
+    <!-- Kelopak Bunga Berjatuhan (Partikel) -->
+    <div class="petal petal-1"></div>
+    <div class="petal petal-2"></div>
+    <div class="petal petal-3"></div>
+    <div class="petal petal-4"></div>
+    <div class="petal petal-5"></div>
+
+    <!-- Konten Intro Sinematik -->
+    <div class="intro-video-content">
+      <img src="assets/gunungan.png" alt="Gunungan Sunda" class="intro-video-gunungan" />
+      <div class="intro-video-subtitle">THE WEDDING OF</div>
+      <div class="intro-video-title">Ronanda &amp; Niken</div>
+      <div class="intro-video-date">08 . 01 . 2027</div>
+      <div class="intro-video-divider"></div>
+      <div class="intro-video-tagline">Menuju Lembaran Baru</div>
+    </div>
+  </div>
+
+  <!-- 1. COVER / HERO SECTION -->
+  <section class="hero-section" id="cover">
+    <img src="assets/cover.jpg" alt="Ronanda &amp; Niken" class="hero-cover-img" />
+
+    <div class="hero-content">
+      <img src="assets/gunungan.png" alt="Gunungan Sunda" class="hero-gunungan" />
+      <p class="hero-subtitle">THE WEDDING OF</p>
+      <h1 class="hero-title">Ronanda &amp; Niken</h1>
+      <p class="hero-date">08 . 01 . 2027</p>
+
+      <!-- Nama Tamu (kecil, langsung tanpa Yth & tanpa card) -->
+      <div class="hero-guest-name" id="guestName">Nama Tamu</div>
+
+      <button type="button" class="btn-buka" id="btnBukaUndangan">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+          <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+        </svg>
+        Buka Undangan
+      </button>
+    </div>
+  </section>
+
+  <!-- KONTEN UTAMA -->
+  <main class="main-wrapper" id="mainContent">
+
+    <!-- 1A. PEMBUKA NAMA MEMPELAI -->
+    <section class="section intro-section reveal" id="pembuka">
+      <div class="intro-frame">
+        <img src="assets/gunungan.png" alt="Gunungan Sunda" class="intro-gunungan" />
+        <p class="intro-subtitle">THE WEDDING OF</p>
+        <div class="intro-names">
+          <span>Ronanda</span>
+          <span class="intro-amp">&amp;</span>
+          <span>Niken</span>
+        </div>
+        <div class="intro-divider"></div>
+        <p class="intro-date">Jumat, 08 Januari 2027</p>
+        <p class="intro-location">Malingping, Kab. Lebak – Banten</p>
+        <div class="intro-scroll-hint">
+          <span>Scroll ke bawah</span>
+          <span class="scroll-arrow">&#x2193;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1B. SALAM PEMBUKA / AYAT SUCI -->
+    <section class="section opening-section reveal" id="salam">
+      <div class="modern-card opening-card">
+        <img src="assets/gunungan.png" alt="Gunungan Sunda" class="section-gunungan" />
+        <p class="opening-salam">Assalamu’alaikum Warahmatullahi Wabarakatuh</p>
+        <p class="opening-desc">
+          Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.
+        </p>
+        <div class="opening-divider"></div>
+        <p class="opening-quote">
+          “Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup agar kamu merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.”
+        </p>
+        <p class="opening-source">QS. Ar-Rum : 21</p>
+      </div>
+    </section>
+
+    <!-- 2. PASANGAN MEMPELAI -->
+    <section class="section couple-section reveal" id="mempelai">
+      <img src="assets/gunungan.png" alt="Gunungan Sunda" class="section-gunungan" />
+      <h2 class="section-title">Pasangan Mempelai</h2>
+      <p class="couple-intro">
+        "Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i serta kerabat sekalian untuk menghadiri acara Syukuran pernikahan kami."
+      </p>
+
+      <div class="couple-profile">
+        <img src="assets/pria.jpg" alt="Ronanda Apriyandi" class="couple-avatar" />
+        <h3 class="couple-name">Ronanda Apriyandi, S.IP.</h3>
+        <p class="couple-parents">
+          Putra ke-2 dari<br />
+          Bapak Hendi &amp; Ibu Heni Hendrawati
+        </p>
+        <a href="https://instagram.com/_r.apriyandi" target="_blank" class="couple-ig">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          @_r.apriyandi
+        </a>
+      </div>
+
+      <div class="couple-ampersand">&amp;</div>
+
+      <div class="couple-profile">
+        <img src="assets/wanita.jpg" alt="Niken Deliana Salsa" class="couple-avatar" />
+        <h3 class="couple-name">Niken Deliana Salsa</h3>
+        <p class="couple-parents">
+          Putri ke-1 dari<br />
+          Bapak Ade Sudirman &amp; Ibu Siti Nurhaetunah
+        </p>
+        <a href="https://instagram.com/nidelia_" target="_blank" class="couple-ig">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          @nidelia_
+        </a>
+      </div>
+    </section>
+
+    <!-- 3. ACARA & PROSESI ADAT -->
+    <section class="section event-section reveal" id="acara">
+      <img src="assets/gunungan.png" alt="Gunungan Sunda" class="section-gunungan" />
+      <h2 class="section-title">Acara</h2>
+
+      <div class="modern-card">
+        <h3 class="card-heading">Syukuran Pernikahan</h3>
+        <p class="card-date">Jumat, 8 Januari 2027</p>
+        <p class="card-time">08.00 WIB – Selesai</p>
+        <p class="card-address">
+          Kediaman Mempelai Pria<br />
+          Kp. Pasir Haur, RT/RW 002/001, Malingping Utara, Malingping, Lebak-Banten
+        </p>
+      </div>
+
+      <a href="https://maps.app.goo.gl/zscHsFVVEuDBerDg8?g_st=aw" target="_blank" class="btn-primary btn-full">
+        Buka Google Maps
+      </a>
+
+      <!-- Hitung Mundur -->
+      <div class="countdown-row" id="countdown">
+        <div class="cd-box">
+          <span class="cd-num" id="cd-days">00</span>
+          <span class="cd-lbl">Hari</span>
+        </div>
+        <div class="cd-box">
+          <span class="cd-num" id="cd-hours">00</span>
+          <span class="cd-lbl">Jam</span>
+        </div>
+        <div class="cd-box">
+          <span class="cd-num" id="cd-mins">00</span>
+          <span class="cd-lbl">Menit</span>
+        </div>
+        <div class="cd-box">
+          <span class="cd-num" id="cd-secs">00</span>
+          <span class="cd-lbl">Detik</span>
+        </div>
+      </div>
+    </section>
+
+        <!-- 3B. LOVE STORY (TIMELINE) -->
+    <section class="section story-section reveal" id="story">
+      <img src="assets/gunungan.png" alt="Gunungan Sunda" class="section-gunungan" />
+      <h2 class="section-title">Love Story</h2>
+
+      <div class="story-timeline">
+        <div class="story-item">
+          <div class="story-dot"></div>
+          <div class="story-card">
+            <span class="story-year">2025</span>
+            <h3 class="story-heading">Awal Bertemu</h3>
+            <p class="story-text">
+              Pertemuan sederhana yang tidak pernah disangka menjadi awal dari cerita panjang kami bersama.
+            </p>
+          </div>
+        </div>
+
+        <div class="story-item">
+          <div class="story-dot"></div>
+          <div class="story-card">
+            <span class="story-year">2025</span>
+            <h3 class="story-heading">Menjalin Komitmen</h3>
+            <p class="story-text">
+              Seiring waktu berjalan, kami saling mengenal lebih dalam dan memutuskan untuk melangkah ke arah yang lebih serius.
+            </p>
+          </div>
+        </div>
+
+        <div class="story-item">
+          <div class="story-dot"></div>
+          <div class="story-card">
+            <span class="story-year">2026</span>
+            <h3 class="story-heading">Lamaran</h3>
+            <p class="story-text">
+              Dengan restu kedua orang tua dan keluarga besar, kami mengikat janji dalam prosesi lamaran yang penuh kebahagiaan.
+            </p>
+          </div>
+        </div>
+
+        <div class="story-item">
+          <div class="story-dot"></div>
+          <div class="story-card">
+            <span class="story-year">2027</span>
+            <h3 class="story-heading">Hari Pernikahan</h3>
+            <p class="story-text">
+              Atas izin Allah SWT, kami memulai lembaran baru sebagai suami istri pada 10 Januari 2027.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. GALERI (1 LANDSCAPE DI ATAS + 2 BARIS DI BAWAH) -->
+    <section class="section gallery-section reveal" id="galeri">
+      <h2 class="section-title">Galeri</h2>
+
+      <div class="gallery-grid">
+        <!-- 1 Foto Landscape Lebar di Atas -->
+        <img src="assets/galeri-1.jpg" alt="Galeri Utama" class="gallery-img gallery-landscape" />
+
+        <!-- 2 Baris di Bawah (4 Foto) -->
+        <img src="assets/galeri-2.jpg" alt="Galeri 1" class="gallery-img" />
+        <img src="assets/galeri-3.jpg" alt="Galeri 2" class="gallery-img" />
+        <img src="assets/galeri-4.jpg" alt="Galeri 3" class="gallery-img" />
+        <img src="assets/galeri-5.jpg" alt="Galeri 4" class="gallery-img" />
+      </div>
+    </section>
+
+
+    <!-- 5. AMPLOP DIGITAL -->
+    <section class="section gift-section reveal" id="amplop">
+      <div class="card-gift">
+        <h3 class="gift-title">Amplop Digital</h3>
+        <p class="gift-bank">Bank BCA – <span id="noRek">5422070940</span></p>
+        <p class="gift-name">a.n. Ronanda Apriyandi</p>
+        <button type="button" class="btn-salin" id="btnSalinRek">Salin Rekening</button>
+      </div>
+    </section>
+
+    <!-- 6. RSVP & UCAPAN -->
+    <section class="section rsvp-section reveal" id="rsvp">
+      <div class="modern-card rsvp-card">
+        <h3 class="card-heading">Konfirmasi Kehadiran</h3>
+        <form id="rsvpForm" class="rsvp-form">
+          <input type="text" id="rsvpName" placeholder="Nama Anda" required />
+          <div class="rsvp-radio">
+            <label><input type="radio" name="status" value="Hadir" checked /> Hadir</label>
+            <label><input type="radio" name="status" value="Tidak Hadir" /> Tidak Hadir</label>
+          </div>
+          <textarea id="rsvpMsg" rows="3" placeholder="Tulis ucapan &amp; doa..."></textarea>
+          <button type="submit" class="btn-primary btn-full">Kirim Ucapan</button>
+        </form>
+        <div class="ucapan-list" id="ucapanList"></div>
+      </div>
+    </section>
+
+    <!-- 7. PENUTUP DENGAN FOTO -->
+    <footer class="footer reveal">
+      <img src="assets/gunungan.png" alt="Gunungan Sunda" class="section-gunungan" />
+      <img src="assets/penutup.jpg" alt="Ronanda &amp; Niken" class="footer-photo" />
+      <p class="footer-text">
+        Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.
+      </p>
+      <p class="footer-names">Ronanda &amp; Niken</p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
